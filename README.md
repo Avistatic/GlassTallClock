@@ -12,7 +12,7 @@ A lightweight, standalone native Android home-screen clock & date widget (**minS
 - **Two Glass Styles**:
   - **Mild Clear Glass**: Semi-transparent digits (15%–95%) with a gentle top-to-bottom alpha gradient.
   - **Frosted Glass**: Translucent body with grain, diagonal sheen, inner glow, bright rim and soft shadow. It is painted on the digits; a widget cannot blur the wallpaper behind it.
-- **Any Text Color**: Preset swatches, hex code, or Hue / Saturation / Brightness sliders.
+- **Any Color**: Separate colors for the time, date text and date outline, using swatches, hex code, or Hue / Saturation / Brightness sliders.
 - **Bottom Horizon Fade**: Optional smooth fade along the bottom of the digits.
 - **Flexible Date Placement**: Above, below, or hidden, in three formats, with linked or independent opacity.
 - **Live Preview**: Drawn by the same code as the widget, over *Dusk*, *Night*, and *Dawn* scenes.
