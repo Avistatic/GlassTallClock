@@ -2,7 +2,7 @@
 <resources>
     <string name="app_name">GlassTall Clock</string>
     <string name="widget_label">GlassTall Clock</string>
-    <string name="widget_description">Tall ultra-condensed translucent glass clock and date widget with zero battery drain.</string>
+    <string name="widget_description">Tall ultra-condensed translucent glass clock and date widget.</string>
 
     <string name="subtitle_configure_widget">Customize your home-screen clock</string>
     <string name="subtitle_launcher_mode">Preview &amp; pin to your home screen</string>
@@ -16,6 +16,11 @@
     <string name="style_clear">Clear Glass</string>
     <string name="style_frosted">Frosted Glass</string>
 
+    <string name="label_text_color">Text Color</string>
+    <string name="label_hex_color">Hex code, e.g. #FF9F43</string>
+    <string name="label_hue">Hue</string>
+    <string name="label_saturation">Saturation</string>
+    <string name="label_brightness">Brightness</string>
     <string name="label_digit_opacity">Digit Opacity</string>
     <string name="label_bottom_fade">Bottom Horizon Fade</string>
     <string name="label_bottom_fade_desc">Blend bottom edge smoothly into landscape walls</string>
@@ -43,7 +48,7 @@
     <string name="apply_to_widget">Apply to Widget</string>
     <string name="apply_to_all_widgets">Apply to Widgets</string>
     <string name="add_widget_to_home">Add Widget to Home Screen</string>
-    <string name="zero_drain_note">Zero-drain native TextClock • No services, alarms, or permissions • Doze safe</string>
+    <string name="zero_drain_note">Redraws once a minute • No services • Never wakes a sleeping phone</string>
 
     <string name="toast_updated_all">Updated placed GlassTall Clock widgets</string>
     <string name="toast_add_manually">Long-press your home screen → Widgets → GlassTall Clock</string>

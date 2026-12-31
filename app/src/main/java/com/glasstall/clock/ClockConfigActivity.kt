@@ -3,8 +3,13 @@ package com.glasstall.clock
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
+import android.text.Editable
+import android.text.TextWatcher
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
@@ -38,6 +43,19 @@ class ClockConfigActivity : AppCompatActivity() {
     // Glass Style
     private lateinit var segClear: TextView
     private lateinit var segFrosted: TextView
+
+    // Text Color
+    private lateinit var layoutSwatches: LinearLayout
+    private lateinit var etHex: EditText
+    private lateinit var sliderHue: Slider
+    private lateinit var sliderSaturation: Slider
+    private lateinit var sliderBrightness: Slider
+    private var syncingHex = false
+    private val swatchColors = intArrayOf(
+        0xFFFFFFFF.toInt(), 0xFF000000.toInt(), 0xFFFF5A5F.toInt(), 0xFFFF9F43.toInt(),
+        0xFFFFD93D.toInt(), 0xFF6BE38F.toInt(), 0xFF4DD8E6.toInt(), 0xFF5B8CFF.toInt(),
+        0xFFB184FF.toInt(), 0xFFFF79C6.toInt()
+    )
 
     // Opacity & Fade
     private lateinit var tvDigitOpacity: TextView
@@ -91,6 +109,9 @@ class ClockConfigActivity : AppCompatActivity() {
         bindViews()
         wireListeners()
         syncUiFromConfig()
+
+        // Restarts the minute tick if Android stopped it (for example after a force stop)
+        ClockWidgetRenderer.updateAll(this)
     }
 
     private fun bindViews() {
@@ -104,6 +125,13 @@ class ClockConfigActivity : AppCompatActivity() {
 
         segClear = findViewById(R.id.seg_clear)
         segFrosted = findViewById(R.id.seg_frosted)
+
+        layoutSwatches = findViewById(R.id.layout_swatches)
+        etHex = findViewById(R.id.et_hex_color)
+        sliderHue = findViewById(R.id.slider_hue)
+        sliderSaturation = findViewById(R.id.slider_saturation)
+        sliderBrightness = findViewById(R.id.slider_brightness)
+        addSwatches()
 
         tvDigitOpacity = findViewById(R.id.tv_digit_opacity_value)
         sliderDigitOpacity = findViewById(R.id.slider_digit_opacity)
@@ -157,6 +185,22 @@ class ClockConfigActivity : AppCompatActivity() {
         // Glass Style
         segClear.setOnClickListener { updateConfig(config.copy(glassStyle = GlassStyle.CLEAR_GLASS)) }
         segFrosted.setOnClickListener { updateConfig(config.copy(glassStyle = GlassStyle.FROSTED_GLASS)) }
+
+        // Text Color
+        sliderHue.addOnChangeListener { _, _, fromUser -> if (fromUser) applyHsvSliders() }
+        sliderSaturation.addOnChangeListener { _, _, fromUser -> if (fromUser) applyHsvSliders() }
+        sliderBrightness.addOnChangeListener { _, _, fromUser -> if (fromUser) applyHsvSliders() }
+        etHex.addTextChangedListener(object : TextWatcher {
+            override fun beforeTextChanged(s: CharSequence?, start: Int, count: Int, after: Int) = Unit
+            override fun onTextChanged(s: CharSequence?, start: Int, before: Int, count: Int) = Unit
+            override fun afterTextChanged(s: Editable?) {
+                if (syncingHex) return
+                val digits = s.toString().trim().removePrefix("#")
+                if (digits.length != 6) return
+                val rgb = digits.toIntOrNull(16) ?: return
+                updateConfig(config.copy(textColor = rgb or -0x1000000), fromHex = true)
+            }
+        })
 
         // Digit Opacity
         sliderDigitOpacity.addOnChangeListener { _, value, fromUser ->
@@ -221,18 +265,63 @@ class ClockConfigActivity : AppCompatActivity() {
         btnApply.setOnClickListener { applyAndClose() }
     }
 
-    private fun updateConfig(next: ClockConfig, fromSlider: Boolean = false) {
+    private fun updateConfig(next: ClockConfig, fromSlider: Boolean = false, fromHex: Boolean = false) {
         config = next.normalized()
         previewView.setConfig(config)
-        updateLabelsAndStates(updateSliders = !fromSlider)
+        updateLabelsAndStates(updateSliders = !fromSlider, updateHex = !fromHex)
     }
+
+    private fun applyHsvSliders() {
+        val hsv = floatArrayOf(sliderHue.value, sliderSaturation.value / 100f, sliderBrightness.value / 100f)
+        updateConfig(config.copy(textColor = Color.HSVToColor(hsv)), fromSlider = true)
+    }
+
+    private fun addSwatches() {
+        val size = dp(34)
+        for (color in swatchColors) {
+            val swatch = View(this)
+            swatch.layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = dp(10) }
+            swatch.contentDescription = hexOf(color)
+            swatch.setOnClickListener { updateConfig(config.copy(textColor = color)) }
+            layoutSwatches.addView(swatch)
+        }
+    }
+
+    private fun updateColorControls(updateSliders: Boolean, updateHex: Boolean) {
+        for (i in swatchColors.indices) {
+            val selected = swatchColors[i] == config.textColor
+            layoutSwatches.getChildAt(i).background = GradientDrawable().apply {
+                shape = GradientDrawable.OVAL
+                setColor(swatchColors[i])
+                setStroke(dp(if (selected) 3 else 1), if (selected) 0xFF5B8CFF.toInt() else 0xFF747D8C.toInt())
+            }
+        }
+        if (updateSliders) {
+            val hsv = FloatArray(3)
+            Color.colorToHSV(config.textColor, hsv)
+            sliderHue.value = hsv[0].roundToInt().coerceIn(0, 360).toFloat()
+            sliderSaturation.value = (hsv[1] * 100f).roundToInt().coerceIn(0, 100).toFloat()
+            sliderBrightness.value = (hsv[2] * 100f).roundToInt().coerceIn(0, 100).toFloat()
+        }
+        if (updateHex) {
+            syncingHex = true
+            etHex.setText(hexOf(config.textColor))
+            syncingHex = false
+        }
+    }
+
+    private fun hexOf(color: Int): String = String.format(Locale.US, "#%06X", color and 0xFFFFFF)
+
+    private fun dp(value: Int): Int = (value * resources.displayMetrics.density).roundToInt()
 
     private fun syncUiFromConfig() {
         previewView.setConfig(config)
         updateLabelsAndStates(updateSliders = true)
     }
 
-    private fun updateLabelsAndStates(updateSliders: Boolean) {
+    private fun updateLabelsAndStates(updateSliders: Boolean, updateHex: Boolean = true) {
+        updateColorControls(updateSliders, updateHex)
+
         // Preview scenes
         setSegmentActive(pillDusk, config.previewScene == PreviewScene.DUSK_RIDGE)
         setSegmentActive(pillNight, config.previewScene == PreviewScene.DEEP_NIGHT)
