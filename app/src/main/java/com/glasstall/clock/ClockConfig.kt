@@ -94,7 +94,9 @@ data class ClockConfig(
     /** Vertical stretch step in tenths: 10 (1.0x) .. 18 (1.8x) */
     val stretchStep: Int = 14,
     /** Preview wallpaper backdrop (config screen only, never sent to widget) */
-    val previewScene: PreviewScene = PreviewScene.DUSK_RIDGE
+    val previewScene: PreviewScene = PreviewScene.DUSK_RIDGE,
+    /** Color of the time and date, always fully opaque (opacity is set separately) */
+    val textColor: Int = -1 // white
 ) {
     val stretchFactor: Float get() = stretchStep.coerceIn(10, 18) / 10f
 
@@ -105,6 +107,7 @@ data class ClockConfig(
         digitOpacity = digitOpacity.coerceIn(15, 95),
         bottomFadeStrength = bottomFadeStrength.coerceIn(0, 100),
         dateOpacity = dateOpacity.coerceIn(15, 95),
-        stretchStep = stretchStep.coerceIn(10, 18)
+        stretchStep = stretchStep.coerceIn(10, 18),
+        textColor = textColor or -0x1000000
     )
 }

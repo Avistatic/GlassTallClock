@@ -22,6 +22,7 @@ object ClockPrefs {
     private const val KEY_TIME_FORMAT = "time_format"
     private const val KEY_STRETCH_STEP = "stretch_step"
     private const val KEY_PREVIEW_SCENE = "preview_scene"
+    private const val KEY_TEXT_COLOR = "text_color"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -42,6 +43,7 @@ object ClockPrefs {
             .putString(key(KEY_TIME_FORMAT, appWidgetId), c.timeFormat.key)
             .putInt(key(KEY_STRETCH_STEP, appWidgetId), c.stretchStep)
             .putString(key(KEY_PREVIEW_SCENE, appWidgetId), c.previewScene.key)
+            .putInt(key(KEY_TEXT_COLOR, appWidgetId), c.textColor)
             .apply()
     }
 
@@ -78,7 +80,8 @@ object ClockPrefs {
             stretchStep = p.getInt(key(KEY_STRETCH_STEP, appWidgetId), defaults.stretchStep),
             previewScene = PreviewScene.fromKey(
                 p.getString(key(KEY_PREVIEW_SCENE, appWidgetId), defaults.previewScene.key)
-            )
+            ),
+            textColor = p.getInt(key(KEY_TEXT_COLOR, appWidgetId), defaults.textColor)
         ).normalized()
     }
 
@@ -95,6 +98,7 @@ object ClockPrefs {
             .remove(key(KEY_TIME_FORMAT, appWidgetId))
             .remove(key(KEY_STRETCH_STEP, appWidgetId))
             .remove(key(KEY_PREVIEW_SCENE, appWidgetId))
+            .remove(key(KEY_TEXT_COLOR, appWidgetId))
             .apply()
     }
 }

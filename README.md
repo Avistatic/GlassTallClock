@@ -1,6 +1,6 @@
 # GlassTall Clock
 
-A lightweight, standalone native Android home-screen clock & date widget (**minSdk 26**, **targetSdk 35**) built in Kotlin with a tall, ultra-condensed translucent glass aesthetic and a strict zero-battery-drain architecture.
+A lightweight, standalone native Android home-screen clock & date widget (**minSdk 26**, **targetSdk 35**) built in Kotlin with a tall, ultra-condensed translucent glass aesthetic.
 
 ![GlassTall Clock Preview](docs/preview.png)
 
@@ -10,19 +10,20 @@ A lightweight, standalone native Android home-screen clock & date widget (**minS
 
 - **Ultra-tall condensed glass typography**: Custom optically compensated stretched variants (`1.0x`–`1.8x` in `res/font/clock_tall_*.ttf`, ~4 KB each) derived from Google OFL **Big Shoulders Display** with tight vertical metrics and perfectly centered circular colon dots, paired with **Barlow Condensed SemiBold** (`res/font/barlow_condensed_semibold.ttf`) for the date line.
 - **Two Glass Styles**:
-  - **Mild Clear Glass**: Semi-transparent white digits (15%–95%) with a gentle top-to-bottom alpha gradient.
-  - **Frosted Glass**: Cool white-tinted digits with a soft outer drop shadow and subtle top-left specular inner-edge highlight (`shadowColor`/`shadowRadius` + layered rim `<TextClock>`).
-- **Bottom Horizon Fade**: Optional smooth linear alpha fade along the bottom ~28% of the digits using 9 vertically clipped native `<TextClock>` bands solved with exact `SRC_OVER` compositing—no dark smudges, no live shaders, works over *any* wallpaper.
-- **Flexible Date Placement**: Dedicated RemoteViews XML layouts for **Date Above Time**, **Date Below Time**, and **Hidden**, with `EEE, dd MMM`, `EEEE, MMM d`, and `dd/MM/yyyy` formats plus linked or independent Date Opacity and System / 12h / 24h time format.
-- **Live Wallpaper Preview**: Interactive configuration activity with built-in *Dusk*, *Night*, and *Dawn* mountain-horizon preview scenes and instant live updates before tapping **Apply to Widget**.
+  - **Mild Clear Glass**: Semi-transparent digits (15%–95%) with a gentle top-to-bottom alpha gradient.
+  - **Frosted Glass**: Translucent body with grain, diagonal sheen, inner glow, bright rim and soft shadow. It is painted on the digits; a widget cannot blur the wallpaper behind it.
+- **Any Text Color**: Preset swatches, hex code, or Hue / Saturation / Brightness sliders.
+- **Bottom Horizon Fade**: Optional smooth fade along the bottom of the digits.
+- **Flexible Date Placement**: Above, below, or hidden, in three formats, with linked or independent opacity.
+- **Live Preview**: Drawn by the same code as the widget, over *Dusk*, *Night*, and *Dawn* scenes.
 
-## Strict Zero-Drain Architecture
+## How It Updates
 
-- **Zero `<uses-permission>` entries** in `AndroidManifest.xml` (fully offline, zero network/location/storage/notification/alarm permissions).
-- **Zero services, alarms, workers, or timers** (no foreground service, `AlarmManager`, `SCHEDULE_EXACT_ALARM`, `WorkManager`, `JobScheduler`, or `Handler` loops).
-- **Native `<TextClock>` only**: The Android launcher/system process handles minute ticks natively once per minute—no seconds display, no wake-locks, Doze-mode safe on Motorola Hello UI / MyUX, MIUI, ColorOS, One UI, and Pixel Launcher.
-- **`android:updatePeriodMillis="0"`**: `AppWidgetManager.updateAppWidget()` runs only when saving settings, placing, or resizing the widget.
-- **Per-widget persistence**: `SharedPreferences` keyed by `appWidgetId`, automatically cleaned up in `onDeleted`.
+Launchers do not load an app's bundled fonts in widget layouts, so the app draws the clock into a bitmap itself.
+
+- A non-wakeup alarm redraws it at the start of each minute while the phone is awake. It never wakes a sleeping phone.
+- Permissions: exact alarm only. No services, network, location or storage.
+- If the time lags on your phone, set the app's battery usage to **Unrestricted**.
 
 ## Building
 
