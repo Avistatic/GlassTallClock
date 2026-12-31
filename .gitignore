@@ -1,0 +1,22 @@
+# Gradle & Android build outputs
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.ap_
+*.dex
+captures/
+.cxx/
+
+# IDE files
+.idea/
+*.iml
+.vscode/
+*.swp
+.DS_Store
+
+# Signing keys (never commit keystores)
+*.jks
+*.keystore

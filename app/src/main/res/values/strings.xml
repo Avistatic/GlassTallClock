@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">GlassTall Clock</string>
+    <string name="widget_label">GlassTall Clock</string>
+    <string name="widget_description">Tall ultra-condensed translucent glass clock and date widget with zero battery drain.</string>
+
+    <string name="subtitle_configure_widget">Customize your home-screen clock</string>
+    <string name="subtitle_launcher_mode">Preview &amp; pin to your home screen</string>
+    <string name="subtitle_edit_all">Updating %1$d placed widget(s)</string>
+
+    <string name="preview_scene_dusk">Dusk</string>
+    <string name="preview_scene_night">Night</string>
+    <string name="preview_scene_dawn">Dawn</string>
+
+    <string name="section_glass_style">Glass Style</string>
+    <string name="style_clear">Clear Glass</string>
+    <string name="style_frosted">Frosted Glass</string>
+
+    <string name="label_digit_opacity">Digit Opacity</string>
+    <string name="label_bottom_fade">Bottom Horizon Fade</string>
+    <string name="label_bottom_fade_desc">Blend bottom edge smoothly into landscape walls</string>
+    <string name="label_fade_strength">Fade Strength</string>
+    <string name="label_vertical_stretch">Vertical Stretch</string>
+
+    <string name="section_date">Date</string>
+    <string name="label_date_position">Date Position</string>
+    <string name="date_above">Above</string>
+    <string name="date_below">Below</string>
+    <string name="date_hidden">Hidden</string>
+    <string name="label_date_format">Date Format</string>
+    <string name="fmt_short">EEE, dd MMM</string>
+    <string name="fmt_full">EEEE, MMM d</string>
+    <string name="fmt_numeric">dd/MM/yyyy</string>
+    <string name="label_link_date_opacity">Link Date Opacity</string>
+    <string name="label_date_opacity">Date Opacity</string>
+
+    <string name="section_time_format">Time Format</string>
+    <string name="time_system">System</string>
+    <string name="time_12h">12-Hour</string>
+    <string name="time_24h">24-Hour</string>
+
+    <string name="percent_format">%1$d%%</string>
+    <string name="apply_to_widget">Apply to Widget</string>
+    <string name="apply_to_all_widgets">Apply to Widgets</string>
+    <string name="add_widget_to_home">Add Widget to Home Screen</string>
+    <string name="zero_drain_note">Zero-drain native TextClock • No services, alarms, or permissions • Doze safe</string>
+
+    <string name="toast_updated_all">Updated placed GlassTall Clock widgets</string>
+    <string name="toast_add_manually">Long-press your home screen → Widgets → GlassTall Clock</string>
+</resources>
