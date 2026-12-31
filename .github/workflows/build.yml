@@ -40,7 +40,7 @@ jobs:
           BUILD_TOOLS=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -n 1)
           "$BUILD_TOOLS/apksigner" sign \
             --ks "$KEYSTORE" --ks-pass pass:android --key-pass pass:android \
-            --out GlassTallClock-v1.0.1.apk \
+            --out GlassTallClock-v1.0.2.apk \
             app/build/outputs/apk/release/app-release-unsigned.apk
 
       - name: Upload APK Artifacts
@@ -48,7 +48,7 @@ jobs:
         with:
           name: GlassTallClock-APKs
           path: |
-            GlassTallClock-v1.0.1.apk
+            GlassTallClock-v1.0.2.apk
             app/build/outputs/apk/debug/app-debug.apk
 
       - name: Attach APK to GitHub Release (on tag push)
@@ -56,4 +56,4 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          gh release upload "${GITHUB_REF_NAME}" GlassTallClock-v1.0.1.apk --clobber
+          gh release upload "${GITHUB_REF_NAME}" GlassTallClock-v1.0.2.apk --clobber
