@@ -44,7 +44,13 @@ class ClockConfigActivity : AppCompatActivity() {
     private lateinit var segClear: TextView
     private lateinit var segFrosted: TextView
 
-    // Text Color
+    private enum class ColorTarget { TIME, DATE, OUTLINE }
+    private var colorTarget = ColorTarget.TIME
+    private lateinit var segColorTime: TextView
+    private lateinit var segColorDate: TextView
+    private lateinit var segColorOutline: TextView
+
+    // Color picker
     private lateinit var layoutSwatches: LinearLayout
     private lateinit var etHex: EditText
     private lateinit var sliderHue: Slider
@@ -126,6 +132,9 @@ class ClockConfigActivity : AppCompatActivity() {
         segClear = findViewById(R.id.seg_clear)
         segFrosted = findViewById(R.id.seg_frosted)
 
+        segColorTime = findViewById(R.id.seg_color_time)
+        segColorDate = findViewById(R.id.seg_color_date)
+        segColorOutline = findViewById(R.id.seg_color_outline)
         layoutSwatches = findViewById(R.id.layout_swatches)
         etHex = findViewById(R.id.et_hex_color)
         sliderHue = findViewById(R.id.slider_hue)
@@ -186,7 +195,10 @@ class ClockConfigActivity : AppCompatActivity() {
         segClear.setOnClickListener { updateConfig(config.copy(glassStyle = GlassStyle.CLEAR_GLASS)) }
         segFrosted.setOnClickListener { updateConfig(config.copy(glassStyle = GlassStyle.FROSTED_GLASS)) }
 
-        // Text Color
+        // Color target
+        segColorTime.setOnClickListener { selectColorTarget(ColorTarget.TIME) }
+        segColorDate.setOnClickListener { selectColorTarget(ColorTarget.DATE) }
+        segColorOutline.setOnClickListener { selectColorTarget(ColorTarget.OUTLINE) }
         sliderHue.addOnChangeListener { _, _, fromUser -> if (fromUser) applyHsvSliders() }
         sliderSaturation.addOnChangeListener { _, _, fromUser -> if (fromUser) applyHsvSliders() }
         sliderBrightness.addOnChangeListener { _, _, fromUser -> if (fromUser) applyHsvSliders() }
@@ -198,7 +210,7 @@ class ClockConfigActivity : AppCompatActivity() {
                 val digits = s.toString().trim().removePrefix("#")
                 if (digits.length != 6) return
                 val rgb = digits.toIntOrNull(16) ?: return
-                updateConfig(config.copy(textColor = rgb or -0x1000000), fromHex = true)
+                updateConfig(withTargetColor(rgb or -0x1000000), fromHex = true)
             }
         })
 
@@ -273,7 +285,24 @@ class ClockConfigActivity : AppCompatActivity() {
 
     private fun applyHsvSliders() {
         val hsv = floatArrayOf(sliderHue.value, sliderSaturation.value / 100f, sliderBrightness.value / 100f)
-        updateConfig(config.copy(textColor = Color.HSVToColor(hsv)), fromSlider = true)
+        updateConfig(withTargetColor(Color.HSVToColor(hsv)), fromSlider = true)
+    }
+
+    private fun selectColorTarget(target: ColorTarget) {
+        colorTarget = target
+        updateLabelsAndStates(updateSliders = true)
+    }
+
+    private fun targetColor(): Int = when (colorTarget) {
+        ColorTarget.TIME -> config.textColor
+        ColorTarget.DATE -> config.dateColor
+        ColorTarget.OUTLINE -> config.dateOutlineColor
+    }
+
+    private fun withTargetColor(color: Int): ClockConfig = when (colorTarget) {
+        ColorTarget.TIME -> config.copy(textColor = color)
+        ColorTarget.DATE -> config.copy(dateColor = color)
+        ColorTarget.OUTLINE -> config.copy(dateOutlineColor = color)
     }
 
     private fun addSwatches() {
@@ -282,14 +311,19 @@ class ClockConfigActivity : AppCompatActivity() {
             val swatch = View(this)
             swatch.layoutParams = LinearLayout.LayoutParams(size, size).apply { marginEnd = dp(10) }
             swatch.contentDescription = hexOf(color)
-            swatch.setOnClickListener { updateConfig(config.copy(textColor = color)) }
+            swatch.setOnClickListener { updateConfig(withTargetColor(color)) }
             layoutSwatches.addView(swatch)
         }
     }
 
     private fun updateColorControls(updateSliders: Boolean, updateHex: Boolean) {
+        setSegmentActive(segColorTime, colorTarget == ColorTarget.TIME)
+        setSegmentActive(segColorDate, colorTarget == ColorTarget.DATE)
+        setSegmentActive(segColorOutline, colorTarget == ColorTarget.OUTLINE)
+
+        val current = targetColor()
         for (i in swatchColors.indices) {
-            val selected = swatchColors[i] == config.textColor
+            val selected = swatchColors[i] == current
             layoutSwatches.getChildAt(i).background = GradientDrawable().apply {
                 shape = GradientDrawable.OVAL
                 setColor(swatchColors[i])
@@ -298,14 +332,14 @@ class ClockConfigActivity : AppCompatActivity() {
         }
         if (updateSliders) {
             val hsv = FloatArray(3)
-            Color.colorToHSV(config.textColor, hsv)
+            Color.colorToHSV(current, hsv)
             sliderHue.value = hsv[0].roundToInt().coerceIn(0, 360).toFloat()
             sliderSaturation.value = (hsv[1] * 100f).roundToInt().coerceIn(0, 100).toFloat()
             sliderBrightness.value = (hsv[2] * 100f).roundToInt().coerceIn(0, 100).toFloat()
         }
         if (updateHex) {
             syncingHex = true
-            etHex.setText(hexOf(config.textColor))
+            etHex.setText(hexOf(current))
             syncingHex = false
         }
     }

@@ -16,7 +16,10 @@
     <string name="style_clear">Clear Glass</string>
     <string name="style_frosted">Frosted Glass</string>
 
-    <string name="label_text_color">Text Color</string>
+    <string name="label_text_color">Colors</string>
+    <string name="color_time">Time</string>
+    <string name="color_date">Date</string>
+    <string name="color_outline">Date Outline</string>
     <string name="label_hex_color">Hex code, e.g. #FF9F43</string>
     <string name="label_hue">Hue</string>
     <string name="label_saturation">Saturation</string>

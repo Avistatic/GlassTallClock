@@ -104,7 +104,7 @@ object ClockArtist {
         val h = height.toFloat()
 
         val showDate = c.datePosition != DatePosition.HIDDEN
-        val dateSize = (w / dp * 0.044f).coerceIn(12f, 20f) * dp
+        val dateSize = (w / dp * 0.047f).coerceIn(12f, 20f) * dp
         val dateReserve = if (showDate) dateSize * 1.45f + 10f * dp else 0f
         val sidePad = 6f * dp
         val edgePad = 8f * dp
@@ -153,18 +153,24 @@ object ClockArtist {
             val datePaint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 typeface = font(context, R.font.barlow_condensed_semibold)
                 textSize = dateSize
-                textAlign = Paint.Align.CENTER
-                color = withAlpha(c.textColor, (c.effectiveDateOpacity * 2.55f).roundToInt())
-                setShadowLayer(3f * dp, 0f, dp, 0x66000000)
+                textAlign = Paint.Align.LEFT
+                color = c.dateColor
             }
-            drawCenteredSpacedText(
-                canvas,
-                dateText(c, now),
-                w / 2f,
-                dateBaseline,
-                datePaint,
-                dateSize * if (c.dateFormat.uppercase) 0.09f else 0.06f
-            )
+            val outlinePaint = Paint(datePaint).apply {
+                style = Paint.Style.STROKE
+                strokeWidth = dateSize * 0.12f
+                strokeJoin = Paint.Join.ROUND
+                color = withAlpha(c.dateOutlineColor, 175)
+                setShadowLayer(2f * dp, 0f, dp, 0x55000000)
+            }
+            val dateLine = dateText(c, now)
+            val spacing = dateSize * if (c.dateFormat.uppercase) 0.18f else 0.14f
+
+            val alpha = (c.effectiveDateOpacity * 2.55f).roundToInt()
+            val layer = canvas.saveLayerAlpha(0f, 0f, w, h, alpha)
+            drawCenteredSpacedText(canvas, dateLine, w / 2f, dateBaseline, outlinePaint, spacing)
+            drawCenteredSpacedText(canvas, dateLine, w / 2f, dateBaseline, datePaint, spacing)
+            canvas.restoreToCount(layer)
         }
 
         return bitmap

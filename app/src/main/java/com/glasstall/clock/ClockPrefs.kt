@@ -23,6 +23,8 @@ object ClockPrefs {
     private const val KEY_STRETCH_STEP = "stretch_step"
     private const val KEY_PREVIEW_SCENE = "preview_scene"
     private const val KEY_TEXT_COLOR = "text_color"
+    private const val KEY_DATE_COLOR = "date_color"
+    private const val KEY_DATE_OUTLINE_COLOR = "date_outline_color"
 
     private fun prefs(context: Context): SharedPreferences =
         context.applicationContext.getSharedPreferences(PREFS_NAME, Context.MODE_PRIVATE)
@@ -44,12 +46,15 @@ object ClockPrefs {
             .putInt(key(KEY_STRETCH_STEP, appWidgetId), c.stretchStep)
             .putString(key(KEY_PREVIEW_SCENE, appWidgetId), c.previewScene.key)
             .putInt(key(KEY_TEXT_COLOR, appWidgetId), c.textColor)
+            .putInt(key(KEY_DATE_COLOR, appWidgetId), c.dateColor)
+            .putInt(key(KEY_DATE_OUTLINE_COLOR, appWidgetId), c.dateOutlineColor)
             .apply()
     }
 
     fun load(context: Context, appWidgetId: Int): ClockConfig {
         val p = prefs(context)
         val defaults = ClockConfig()
+        val textColor = p.getInt(key(KEY_TEXT_COLOR, appWidgetId), defaults.textColor)
         return ClockConfig(
             glassStyle = GlassStyle.fromKey(
                 p.getString(key(KEY_GLASS_STYLE, appWidgetId), defaults.glassStyle.key)
@@ -81,7 +86,12 @@ object ClockPrefs {
             previewScene = PreviewScene.fromKey(
                 p.getString(key(KEY_PREVIEW_SCENE, appWidgetId), defaults.previewScene.key)
             ),
-            textColor = p.getInt(key(KEY_TEXT_COLOR, appWidgetId), defaults.textColor)
+            textColor = textColor,
+            dateColor = p.getInt(key(KEY_DATE_COLOR, appWidgetId), textColor),
+            dateOutlineColor = p.getInt(
+                key(KEY_DATE_OUTLINE_COLOR, appWidgetId),
+                defaults.dateOutlineColor
+            )
         ).normalized()
     }
 
@@ -99,6 +109,8 @@ object ClockPrefs {
             .remove(key(KEY_STRETCH_STEP, appWidgetId))
             .remove(key(KEY_PREVIEW_SCENE, appWidgetId))
             .remove(key(KEY_TEXT_COLOR, appWidgetId))
+            .remove(key(KEY_DATE_COLOR, appWidgetId))
+            .remove(key(KEY_DATE_OUTLINE_COLOR, appWidgetId))
             .apply()
     }
 }
